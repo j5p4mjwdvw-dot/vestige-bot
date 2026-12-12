@@ -1,4 +1,4 @@
-
+python
 """Dependency injection for handlers."""
 
 from __future__ import annotations
@@ -8,11 +8,10 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from aiogram import BaseMiddleware
-from aiogram.types import TelegramObject
+from aiogram.types import Message, TelegramObject
 
 from .config import Settings
 from .storage import Storage
-
 
 class DependenciesMiddleware(BaseMiddleware):
     def __init__(self, storage: Storage, settings: Settings) -> None:
@@ -26,9 +25,9 @@ class DependenciesMiddleware(BaseMiddleware):
         data: dict[str, Any],
     ) -> Any:
         allowed = os.getenv("ALLOWED_USER_IDS", "")
-        user = data.get("event_from_user")
-        if allowed and user and str(user.id) not in allowed.split(","):
-            return None
+        if allowed and isinstance(event, Message) and not event.business_connection_id:
+            if event.from_user and str(event.from_user.id) not in allowed.split(","):
+                return None
         data["storage"] = self._storage
         data["settings"] = self._settings
         return await handler(event, data)
