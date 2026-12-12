@@ -21,6 +21,7 @@ RUN useradd --create-home --uid 1000 vestige \
 USER vestige
 
 # Snapshots and cached media live here; mount a volume to keep them.
+
 VOLUME ["/app/data"]
 
-CMD ["python", "-m", "vestige"]
+CMD ["sh", "-c", "python -m http.server ${PORT:-10000} & python -m vestige"]
