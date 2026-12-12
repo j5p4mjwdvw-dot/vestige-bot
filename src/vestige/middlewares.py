@@ -1,5 +1,3 @@
-python
-"""Dependency injection for handlers."""
 
 from __future__ import annotations
 
