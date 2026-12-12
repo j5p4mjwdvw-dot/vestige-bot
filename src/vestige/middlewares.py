@@ -1,7 +1,9 @@
+
 """Dependency injection for handlers."""
 
 from __future__ import annotations
 
+import os
 from collections.abc import Awaitable, Callable
 from typing import Any
 
@@ -13,12 +15,6 @@ from .storage import Storage
 
 
 class DependenciesMiddleware(BaseMiddleware):
-    """Put ``storage`` and ``settings`` into every handler's kwargs.
-
-    Set explicitly instead of relying on dispatcher workflow data, so the names
-    cannot be shadowed by aiogram's own context keys.
-    """
-
     def __init__(self, storage: Storage, settings: Settings) -> None:
         self._storage = storage
         self._settings = settings
@@ -29,6 +25,12 @@ class DependenciesMiddleware(BaseMiddleware):
         event: TelegramObject,
         data: dict[str, Any],
     ) -> Any:
+        allowed = os.getenv("ALLOWED_USER_IDS", "")
+        user = data.get("event_from_user")
+        if allowed and user and str(user.id) not in allowed.split(","):
+            return None
         data["storage"] = self._storage
         data["settings"] = self._settings
         return await handler(event, data)
+
+        
